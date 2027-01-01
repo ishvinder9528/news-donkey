@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+
+[build.environment]
+  # Netlify fails a build when the value of a variable marked "secret" appears in the
+  # code. These are ordinary settings whose values do appear there (for example
+  # "newsdata"), so they are exempt. Never add NEWS_API_KEY, CRON_SECRET or
+  # KV_REST_API_TOKEN to this list: for those, a match is a real leak.
+  SECRETS_SCAN_OMIT_KEYS = "NEWS_PROVIDER,NEWS_API_BASE_URL,NEWS_LANGUAGE,NEWS_STORE_PREFIX,NEWS_REFRESH_INTERVAL_MINUTES,NEWS_RETRY_INTERVAL_MINUTES,NEXT_PUBLIC_SITE_URL"

@@ -81,7 +81,20 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://your-site/api/cron/refresh
 
 **Preview deployments** store news separately from production but use the same API key and quota. Set `NEWS_PROVIDER=rss` for the Preview environment to avoid spending it.
 
-**Hosting elsewhere:** on a single long-running server, news is stored in `.cache/news` and Redis is optional. Have any scheduler call the `curl` command above every hour.
+## Deploy to Netlify
+
+1. Create a free Redis database at https://console.upstash.com and copy its REST URL and REST token.
+2. Import the repository in Netlify. `netlify.toml` already has the build settings.
+3. Under **Project configuration > Environment variables**, add `KV_REST_API_URL`, `KV_REST_API_TOKEN`, `CRON_SECRET` and, if you use one, `NEWS_API_KEY`. Mark these four as secret. Other settings are not secret.
+4. Deploy, then check that `/api/status` reports `"storage":"redis"`.
+
+`netlify/functions/refresh-news.mts` refreshes the news every hour on the published site.
+
+**"Secrets scanning found secrets in build":** the value of a variable marked secret also appears in the code. The deploy log names the variable and file. Check that the variable holds a real value, such as the *output* of `openssl rand -hex 32` and not the command itself. If a real key is in the code, remove it and create a new one.
+
+## Hosting elsewhere
+
+On a single long-running server, news is stored in `.cache/news` and Redis is optional. Have any scheduler call the `curl` command above every hour.
 
 ## API
 
